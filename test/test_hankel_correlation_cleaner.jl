@@ -23,7 +23,7 @@
         G_noisy;
         maxiter = 100,
         tol = 1e-3,
-        fixed_endpoints = true,
+        fixed_end_points = true,
         positive_curvature = true,
         symmetric = false,
         verbose = false
@@ -69,7 +69,7 @@ end
         G_noisy;
         maxiter = 5000,
         tol = 1e-8,
-        fixed_endpoints = true,
+        fixed_end_points = true,
         positive_curvature = false,
         symmetric = false,
         verbose = false
@@ -96,7 +96,7 @@ end
     import SmoQyHankelCorrCleaner: project_positive_curvature!, antidiagonal_average, JuMP, HiGHS
 
     # brute-force projection: optimize over all N² entries of X directly
-    function brute_force_projection(H, endpoints)
+    function brute_force_projection(H, end_points)
         N = size(H, 1)
         L = 2N - 1
         model = JuMP.Model(HiGHS.Optimizer)
@@ -104,8 +104,8 @@ end
         JuMP.@variable(model, X[1:N, 1:N])
         avg(l) = sum(X[i, l-i+1] for i in max(1, l-N+1):min(N, l)) / min(l, L-l+1)
         JuMP.@constraint(model, [l in 2:L-1], avg(l+1) + avg(l-1) - 2avg(l) ≥ 0)
-        JuMP.@constraint(model, X[1, 1] == endpoints[1])
-        JuMP.@constraint(model, X[N, N] == endpoints[2])
+        JuMP.@constraint(model, X[1, 1] == end_points[1])
+        JuMP.@constraint(model, X[N, N] == end_points[2])
         JuMP.@objective(model, Min, sum((X[i, j] - H[i, j])^2 for i in 1:N, j in 1:N))
         JuMP.optimize!(model)
         return JuMP.value.(X)
@@ -114,16 +114,16 @@ end
     Random.seed!(3)
     N = 6
     H = randn(N, N) # deliberately not Hankel, as happens during Dykstra iterations
-    endpoints = (0.3, 0.1)
+    end_points = (0.3, 0.1)
     X = copy(H)
-    project_positive_curvature!(X, endpoints)
-    @test maximum(abs, X - brute_force_projection(H, endpoints)) < 1e-5
+    project_positive_curvature!(X, end_points)
+    @test maximum(abs, X - brute_force_projection(H, end_points)) < 1e-5
 
     # the result satisfies the constraints
     a = [antidiagonal_average(X, l) for l in 1:2N-1]
     @test all(≥(-1e-9), diff(diff(a)))
-    @test X[1, 1] ≈ endpoints[1]
-    @test X[N, N] ≈ endpoints[2]
+    @test X[1, 1] ≈ end_points[1]
+    @test X[N, N] ≈ end_points[2]
 end
 
 
@@ -159,7 +159,7 @@ end
         G_noisy;
         maxiter = 100,
         tol = 1e-3,
-        fixed_endpoints = true,
+        fixed_end_points = true,
         positive_curvature = true,
         symmetric = true
     )

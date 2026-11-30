@@ -11,7 +11,7 @@ CairoMakie.activate!(type = "svg")
 # ```math
 # H = U (\hat{n}_\uparrow - \tfrac{1}{2})(\hat{n}_\downarrow - \tfrac{1}{2}) - \mu (\hat{n}_\uparrow + \hat{n}_\downarrow)
 # ```
-# with the correspoding imaginary-time Green's function given by
+# with the corresponding imaginary-time Green's function given by
 # ```math
 # G_\sigma(\tau) = \langle \hat{c}_\sigma^{\dagger}(\tau) \hat{c}_\sigma^{\phantom\dagger}(0) \rangle
 #     = \frac{e^{\tau U/2 + \tau \mu - \beta U/4} + e^{-\tau U/2 + \tau \mu + \beta U/4 + \beta \mu}}{e^{-\beta U/4} + 2 e^{\beta (U/4+\mu)} + e^{-\beta(U/4-2\mu)}},
@@ -30,15 +30,15 @@ end
 # Now we assign parameter values in our model, including the inverse temperature.
 
 ## Hubbard repulsion
-U = 5.0
+U = 2.5
 
 ## Chemical potential
-μ = 2.50
+μ = 0.5
 
 ## Inverse temperature
 β = 5.0;
 
-# Next we evaulate the Green's funciton on a regular imaginary-time $\tau$ grid.
+# Next we evaluate the Green's functions on a regular imaginary-time $\tau$ grid.
 
 ## Discretization interval
 Δτ = 0.05
@@ -69,8 +69,8 @@ Gτ_clean, iter, err =  hankel_correlation_cleaner(
     Gτ_noisy,
     maxiter = 100,
     tol = 1e-3,
-    positive_curvature = true,
-    fixed_endpoints = true,
+    positive_curvature = false,
+    fixed_end_points = false,
     symmetric = false,
     verbose = false
 )
@@ -132,7 +132,7 @@ Gτ_binned = hcat((Gτ_exact for b in 1:N_bins)...) + 0.08 * randn(length(τ), N
 ## Reduce noise for G(τ = 0)
 @. Gτ_binned[1,:] = Gτ_exact[1] +  0.02 * randn()
 
-## Ensure that noisy data still satisty the sum rule G(τ=0) + G(τ=β) = 1
+## Ensure that noisy data still satisfy the sum rule G(τ=0) + G(τ=β) = 1
 @. Gτ_binned[end,:] = 1.0 - Gτ_binned[1,:]
 
 Gτ_binned
@@ -214,8 +214,8 @@ Gτ_jackknife_avg, Gτ_jackknife_err, Gτ_jackknife_cov = jackknife_hankel_corre
     sign_bins = ones(N_bins),
     maxiter = 100,
     tol= 1e-3,
-    positive_curvature = true,
-    fixed_endpoints = true,
+    positive_curvature = false,
+    fixed_end_points = false,
     symmetric = false,
     covariance = true
 )
@@ -287,8 +287,8 @@ Gτ_bootstrap_avg, Gτ_bootstrap_err, Gτ_bootstrap_cov = bootstrap_hankel_corre
     N_bootstrap = 100,
     maxiter = 100,
     tol= 1e-3,
-    positive_curvature = true,
-    fixed_endpoints = true,
+    positive_curvature = false,
+    fixed_end_points = false,
     symmetric = false,
     covariance = true
 )

@@ -24,6 +24,7 @@ SmoQyHankelCorrCleaner.dykstra!
 SmoQyHankelCorrCleaner.project_psd!
 SmoQyHankelCorrCleaner.project_hankel!
 SmoQyHankelCorrCleaner.project_positive_curvature!
+SmoQyHankelCorrCleaner.project_symmetrized!
 SmoQyHankelCorrCleaner.init_hankel_matrix
 SmoQyHankelCorrCleaner.init_hankel_matrix!
 ```

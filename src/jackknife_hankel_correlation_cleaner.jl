@@ -6,7 +6,7 @@
         maxiter::Int = 1000,
         tol::T = 1e-4,
         positive_curvature::Bool = false,
-        fixed_endpoints::Bool = true,
+        fixed_end_points::Bool = true,
         symmetric::Bool = false,
         covariance::Bool = false
     ) where {T<:AbstractFloat}
@@ -26,7 +26,7 @@ jackknife algorithm. Returns the mean and error of the denoised imaginary-time c
 - `maxiter::Int`: Maximum number of iterations used in Dykstra's algorithm.
 - `tol::T`: Tolerance threshold used in Dykstra's algorithm.
 - `positive_curvature::Bool = false`: Whether to project onto a matrix with anti-diagonal averages that have non-negative curvature (convex in imaginary time).
-- `fixed_endpoints::Bool = true`: Whether to fix the correlation values at ``\tau = 0`` and ``\tau = \beta``.
+- `fixed_end_points::Bool = true`: Whether to fix the correlation values at ``\tau = 0`` and ``\tau = \beta``.
 - `symmetric::Bool = false`: Whether the imaginary-time correlation data is symmetric about ``\tau = \beta/2``. 
 - `covariance::Bool = false`: If true, this method also returns the covariance matrix.
 """
@@ -37,7 +37,7 @@ function jackknife_hankel_correlation_cleaner(;
     maxiter::Int = 1000,
     tol::T = 1e-4,
     positive_curvature::Bool = false,
-    fixed_endpoints::Bool = true,
+    fixed_end_points::Bool = true,
     symmetric::Bool = false,
     covariance::Bool = false
 ) where {T<:AbstractFloat}
@@ -53,7 +53,7 @@ function jackknife_hankel_correlation_cleaner(;
         maxiter = maxiter,
         tol = tol,
         positive_curvature = positive_curvature,
-        fixed_endpoints = fixed_endpoints,
+        fixed_end_points = fixed_end_points,
         symmetric = symmetric,
         covariance = covariance
     )
@@ -78,7 +78,7 @@ end
         maxiter::Int = 1000,
         tol::T = 1e-4,
         positive_curvature::Bool = false,
-        fixed_endpoints::Bool = true,
+        fixed_end_points::Bool = true,
         symmetric::Bool = false,
         covariance::Bool = false
     ) where {T<:AbstractFloat}
@@ -98,7 +98,7 @@ jackknife algorithm.
 - `maxiter::Int`: Maximum number of iterations used in Dykstra's algorithm.
 - `tol::T`: Tolerance threshold used in Dykstra's algorithm.
 - `positive_curvature::Bool = false`: Whether to project onto a matrix with anti-diagonal averages that have non-negative curvature (convex in imaginary time).
-- `fixed_endpoints::Bool = true`: Whether to fix the correlation values at ``\tau = 0`` and ``\tau = \beta``.
+- `fixed_end_points::Bool = true`: Whether to fix the correlation values at ``\tau = 0`` and ``\tau = \beta``.
 - `symmetric::Bool = false`: Whether the imaginary-time correlation data is symmetric about ``\tau = \beta/2``. 
 - `covariance::Bool = false`: If true, this method also returns the covariance matrix.
 """
@@ -111,7 +111,7 @@ function jackknife_hankel_correlation_cleaner!(;
     maxiter::Int = 1000,
     tol::T = 1e-4,
     positive_curvature::Bool = false,
-    fixed_endpoints::Bool = true,
+    fixed_end_points::Bool = true,
     symmetric::Bool = false,
     covariance::Bool = false
 ) where {T<:AbstractFloat}
@@ -149,7 +149,7 @@ function jackknife_hankel_correlation_cleaner!(;
             maxiter = maxiter,
             tol = tol,
             positive_curvature = positive_curvature,
-            fixed_endpoints = fixed_endpoints,
+            fixed_end_points = fixed_end_points,
             symmetric = symmetric,
             verbose = false
         )

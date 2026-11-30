@@ -37,7 +37,7 @@
         maxiter = 100,
         tol = 1e-3,
         positive_curvature = true,
-        fixed_endpoints = true,
+        fixed_end_points = true,
         symmetric = false,
         covariance = true
     )

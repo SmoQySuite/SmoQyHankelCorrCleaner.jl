@@ -10,47 +10,47 @@ anti-diagonal averages.
 The input is imaginary-time correlation data $G_l = G(\tau_l)$ for $l = 1, \dots, L$, where
 $L = 2N - 1$. The data is embedded in an $N \times N$ Hankel matrix
 
-$$
+```math
 H_{ij} = G_{i+j-1}, \qquad 1 \le i, j \le N .
-$$
+```
 
 The $l$-th anti-diagonal is the set of entries with $i + j - 1 = l$. It contains
 
-$$
+```math
 n_l = \min(l,\; L - l + 1)
-$$
+```
 
 entries, and its average is
 
-$$
+```math
 a_l(H) = \frac{1}{n_l} \sum_{i + j - 1 = l} H_{ij} .
-$$
+```
 
 ## 2. Dykstra's algorithm
 
 Let $C_1, \dots, C_K$ be closed convex sets of $N \times N$ matrices, and let $P_k$ be the
 Frobenius-nearest-point projection onto $C_k$:
 
-$$
+```math
 P_k(H) = \operatorname*{arg\,min}_{X \in C_k} \lVert X - H \rVert_F^2 .
-$$
+```
 
 Starting from $H_0$, Dykstra's algorithm applies the projections cyclically. It keeps one
 correction matrix $Q_k$ per set:
 
-$$
+```math
 \begin{aligned}
 X &\leftarrow P_k(H + Q_k), \\
 Q_k &\leftarrow H + Q_k - X, \\
 H &\leftarrow X .
 \end{aligned}
-$$
+```
 
 This converges to the nearest point of $C_1 \cap \dots \cap C_K$ to $H_0$:
 
-$$
+```math
 H^\star = \operatorname*{arg\,min}_{X \in \cap_k C_k} \lVert X - H_0 \rVert_F^2 .
-$$
+```
 
 The guarantee requires every $P_k$ to be an exact projection **in the same inner product**,
 here the Frobenius inner product. Suppose one step instead minimizes some other quadratic
@@ -63,16 +63,16 @@ that is not the nearest one, or it may stall.
 
 The physical correlation function gives a PSD Hankel matrix, so we impose
 
-$$
+```math
 C_{\text{psd}} = \{ X : X = X^{\mathsf T},\; X \succeq 0 \}.
-$$
+```
 
 The projection symmetrizes, $S = (H + H^{\mathsf T})/2$, then eigendecomposes
 $S = U \operatorname{diag}(\epsilon) U^{\mathsf T}$ and clips the eigenvalues:
 
-$$
+```math
 P_{\text{psd}}(H) = U \operatorname{diag}\big(\max(\epsilon, 0)\big)\, U^{\mathsf T}.
-$$
+```
 
 The *shifted* Hankel matrix $H'_{ij} = G_{i+j}$ must also be PSD. It is the submatrix
 `H[1:end-1, 2:end]`. The constraint involves only those entries, and the Frobenius norm
@@ -81,9 +81,9 @@ that block and leaves the first column and last row unchanged.
 
 ### 3.2 Hankel structure (with optional fixed corners)
 
-$$
+```math
 C_{\text{hankel}} = \{ X : X_{ij} \text{ depends only on } i + j \},
-$$
+```
 
 optionally with $X_{11} = e_1$ and $X_{NN} = e_L$. Within each anti-diagonal, the constant
 closest to the entries $h_k$ is their mean, $\operatorname*{arg\,min}_c \sum_k (c - h_k)^2 = a_l(H)$.
@@ -94,38 +94,38 @@ The corner anti-diagonals each have a single entry, so fixing them is still exac
 
 Several constraints restrict only the vector of averages $a(X) = (a_1(X), \dots, a_L(X))$:
 
-$$
+```math
 C = \{ X : a(X) \in K \}
-$$
+```
 
 for some closed convex $K \subseteq \mathbb{R}^L$. These sets do **not** require $X$ to be
 Hankel. To project onto such a set, decompose each anti-diagonal of $X$ and $H$ into its mean
 plus zero-sum deviations:
 
-$$
+```math
 x_k = a_l(X) + \delta_k, \qquad h_k = a_l(H) + \eta_k, \qquad \sum_k \delta_k = \sum_k \eta_k = 0 .
-$$
+```
 
 A constant vector is orthogonal to every zero-sum vector. Pythagoras therefore gives, for each
 anti-diagonal,
 
-$$
+```math
 \sum_{k=1}^{n_l} (x_k - h_k)^2 = n_l \big(a_l(X) - a_l(H)\big)^2 + \sum_{k=1}^{n_l} (\delta_k - \eta_k)^2 .
-$$
+```
 
 The constraint involves only the means, so the deviations are free. The best choice is
 $\delta = \eta$, which keeps the within-anti-diagonal structure of $H$ unchanged. The
 projection then reduces to a weighted problem in $L$ variables:
 
-$$
+```math
 f^\star = \operatorname*{arg\,min}_{f \in K} \; \sum_{l=1}^{L} n_l \,\big(f_l - a_l(H)\big)^2 ,
-$$
+```
 
 followed by a uniform shift of each anti-diagonal:
 
-$$
+```math
 P_C(H)_{ij} = H_{ij} + \big(f^\star_l - a_l(H)\big), \qquad l = i + j - 1 .
-$$
+```
 
 The weights $n_l$ appear because moving the mean of anti-diagonal $l$ by $\Delta$ shifts
 $n_l$ entries by $\Delta$ each. That costs $n_l \Delta^2$ in squared Frobenius norm, not
@@ -134,39 +134,39 @@ subspace. Dropping the weights would give an exact projection in a different met
 that over-weights the short anti-diagonals near the corners. That projection is incompatible
 with the other, Frobenius-exact steps.
 
-### 3.4 Positive curvature (with optional fixed endpoints)
+### 3.4 Positive curvature (with optional fixed end_points)
 
 The averages must form a convex sequence:
 
-$$
+```math
 K_{\text{curv}} = \{ f \in \mathbb{R}^L : f_{l+1} - 2 f_l + f_{l-1} \ge 0,\; l = 2, \dots, L-1 \},
-$$
+```
 
 optionally intersected with $\{f_1 = e_1,\; f_L = e_L\}$. Applying §3.3 gives a small convex
 quadratic program:
 
-$$
+```math
 \begin{aligned}
 \min_{f \in \mathbb{R}^L} \quad & \sum_{l=1}^{L} n_l \,\big(f_l - a_l(H)\big)^2 \\
 \text{s.t.} \quad & f_{l+1} - 2 f_l + f_{l-1} \ge 0, \qquad l = 2, \dots, L-1, \\
-& f_1 = e_1, \quad f_L = e_L \quad \text{(if endpoints are fixed)},
+& f_1 = e_1, \quad f_L = e_L \quad \text{(if end_points are fixed)},
 \end{aligned}
-$$
+```
 
 followed by the uniform per-anti-diagonal shift. The weights do not affect the endpoint
 constraints, because $n_1 = n_L = 1$.
 
 ### 3.5 Symmetry about $\tau = \beta/2$ (optional)
 
-$$
+```math
 K_{\text{sym}} = \{ f : f_l = f_{L+1-l} \} .
-$$
+```
 
 Since $n_l = n_{L+1-l}$, the weighted problem in §3.3 is solved by the plain pairwise average
 
-$$
+```math
 m_l = \tfrac{1}{2}\big(a_l(H) + a_{L+1-l}(H)\big),
-$$
+```
 
 and the projection shifts anti-diagonal $l$ uniformly by $m_l - a_l(H)$.
 
@@ -175,9 +175,9 @@ and the projection shifts anti-diagonal $l$ uniformly by $m_l - a_l(H)$.
 The set $C_{\text{hankel}} \cap \{a(X) \in K\}$ also has a closed-form projection. For a Hankel
 $X$ with values $f_l$, the cost is
 
-$$
+```math
 \sum_{l} \sum_{k=1}^{n_l} (f_l - h_k)^2 = \sum_l n_l \big(f_l - a_l(H)\big)^2 + \text{const},
-$$
+```
 
 so the projection solves the same weighted problem for $f^\star$ and sets $X = \operatorname{hankel}(f^\star)$.
 Merging these steps reduces the number of Dykstra sets, which typically speeds up convergence.
@@ -193,7 +193,7 @@ Merging these steps reduces the number of Dykstra sets, which typically speeds u
    | Full PSD | Symmetrize, eigendecompose, clip negative eigenvalues to zero |
    | Shifted PSD (`H[1:end-1, 2:end]`) | Same, applied to that block only |
    | Hankel (+ fixed corners) | Replace each anti-diagonal by its average; set $H_{11} = e_1$, $H_{NN} = e_L$ |
-   | Convex averages (+ endpoints), optional | Weighted QP of §3.4, then uniform shift per anti-diagonal |
+   | Convex averages (+ end_points), optional | Weighted QP of §3.4, then uniform shift per anti-diagonal |
    | Symmetric averages, optional | Shift anti-diagonal $l$ by $m_l - a_l(H)$ |
 
 3. Stop when the change between iterations is below `tol`, or after `maxiter` iterations.
