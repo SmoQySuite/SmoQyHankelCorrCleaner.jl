@@ -6,7 +6,7 @@
         covariance::Bool = false,
         bias_corrected::Bool = true,
         maxiter::Int = 1000,
-        tol::T = 1e-4,
+        tol::T = T(1e-4),
         fermionic::Bool = false,
         symmetric::Bool = false,
         end_points::Union{Tuple{T,T}, Nothing} = nothing,
@@ -32,7 +32,7 @@ function jackknife_hankel_correlation_cleaner(
     covariance::Bool = false,
     bias_corrected::Bool = true,
     maxiter::Int = 1000,
-    tol::T = 1e-4,
+    tol::T = T(1e-4),
     fermionic::Bool = false,
     symmetric::Bool = false,
     end_points::Union{Tuple{T,T}, Nothing} = nothing,
@@ -45,6 +45,7 @@ function jackknife_hankel_correlation_cleaner(
     covariance_matrix = jackknife_hankel_correlation_cleaner!(
         clean_correlations_mean, clean_correlations_error, correlation_bins,
         sign_bins = sign_bins,
+        covariance = covariance,
         bias_corrected = bias_corrected,
         maxiter = maxiter,
         tol = tol,
@@ -72,11 +73,13 @@ end
         # KEYWORD ARGUMENTS
         sign_bins::AbstractVector{T} = one.(view(correlation_bins, 1, :)),
         covariance::Bool = false,
+        bias_corrected::Bool = true,
         maxiter::Int = 1000,
-        tol::T = 1e-4,
-        positive_curvature::Bool = false,
-        fixed_end_points::Bool = true,
-        symmetric::Bool = false
+        tol::T = T(1e-4),
+        fermionic::Bool = false,
+        symmetric::Bool = false,
+        end_points::Union{Tuple{T,T}, Nothing} = nothing,
+        positive_curvature::Bool = false
     ) where {T<:AbstractFloat}
 
 Denoise binned imaginary-time correlation data, propagating the error using the jackknife algorithm.
@@ -92,7 +95,7 @@ Refer to [`hankel_correlation_cleaner`](@ref) for more information.
 
 - `sign_bins::AbstractVector{T} = ones(eltype(correlation_bins), size(correlation_bins, 2))`: For data generated via a quantum Monte Carlo simulation with a sign problem, the average sign associated with each bin.
 - `covariance::Bool = false`: If true, this method also returns the covariance matrix estimate using the jackknife method.
-- `bias_correct::Bool`:  If `true`, apply ``\mathcal{O}(1/N)`` bias correction to the reported mean.
+- `bias_corrected::Bool = true`: If `true`, apply ``\mathcal{O}(1/N)`` bias correction to the reported mean.
 - Refer to [`hankel_correlation_cleaner`](@ref) for definitions of other keyword arguments.
 """
 function jackknife_hankel_correlation_cleaner!(
@@ -104,7 +107,7 @@ function jackknife_hankel_correlation_cleaner!(
     covariance::Bool = false,
     bias_corrected::Bool = true,
     maxiter::Int = 1000,
-    tol::T = 1e-4,
+    tol::T = T(1e-4),
     fermionic::Bool = false,
     symmetric::Bool = false,
     end_points::Union{Tuple{T,T}, Nothing} = nothing,
@@ -113,6 +116,9 @@ function jackknife_hankel_correlation_cleaner!(
 
     # get length of imaginary time axis plus one and number of samples
     (Lτp1, N) = size(correlation_bins)
+
+    # the jackknife needs at least two bins
+    N ≥ 2 || throw(ArgumentError("jackknife requires at least 2 bins, got N = $N"))
 
     # calculate mean correlations
     mean_correlations = zeros(T, Lτp1)
@@ -135,16 +141,22 @@ function jackknife_hankel_correlation_cleaner!(
         @. jackknife_sample = (mean_correlations + (mean_correlations - correlation_sample)/(N-1)) / jackknife_sign
     end
 
-    # initialize projections
+    # size of Hankel matrix, checking that the number of imaginary-time slices is odd
+    N_hankel = hankel_size(Lτp1)
+
+    # initialize projections once, reusing them (including any QP model) for every sample
     projections!, projection_names = _init_projections(
-        fermionic, symmetric, end_points, positive_curvature
+        T, N_hankel, fermionic, symmetric, end_points, positive_curvature
     )
+
+    # allocate Dykstra work arrays once, reusing them for every sample
+    workspace = _init_workspace(T, N_hankel, length(projections!))
 
     # denoise mean of binned data
     @. clean_correlations_mean = mean_correlations / mean_sign
     iter, err = _hankel_correlation_cleaner!(
         clean_correlations_mean, clean_correlations_mean, projections!, projection_names,
-        maxiter, tol, false
+        maxiter, tol, false, workspace
     )
 
     # iterate over jackknife samples
@@ -154,7 +166,7 @@ function jackknife_hankel_correlation_cleaner!(
         # denoise the current jackknife sample
         iter, err = _hankel_correlation_cleaner!(
             jackknife_sample, jackknife_sample, projections!, projection_names,
-            maxiter, tol, false
+            maxiter, tol, false, workspace
         )
     end
     clean_jackknife_samples = jackknife_samples
@@ -164,7 +176,7 @@ function jackknife_hankel_correlation_cleaner!(
     mean!(clean_jackknife_correlations_mean, clean_jackknife_samples)
 
     # calculate the jackknife error
-    for l in eachindex(clean_jackknife_samples)
+    for l in axes(clean_jackknife_samples, 1)
         jackknife_samples_l = @view jackknife_samples[l,:]
         clean_correlations_error[l] = sqrt((N-1)*varm(jackknife_samples_l, clean_jackknife_correlations_mean[l], corrected = false))
     end

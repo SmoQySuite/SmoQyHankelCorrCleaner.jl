@@ -13,10 +13,10 @@ CairoMakie.activate!(type = "svg")
 # ```
 # with the corresponding imaginary-time Green's function given by
 # ```math
-# G_\sigma(\tau) = \langle \hat{c}_\sigma^{\dagger}(\tau) \hat{c}_\sigma^{\phantom\dagger}(0) \rangle
+# G_\sigma(\tau) = \langle \hat{c}_\sigma^{\phantom\dagger}(\tau) \hat{c}_\sigma^{\dagger}(0) \rangle
 #     = \frac{e^{\tau U/2 + \tau \mu - \beta U/4} + e^{-\tau U/2 + \tau \mu + \beta U/4 + \beta \mu}}{e^{-\beta U/4} + 2 e^{\beta (U/4+\mu)} + e^{-\beta(U/4-2\mu)}},
 # ```
-# where ``\tau \in [0,\beta)`` and ``\beta = 1/T`` is the inverse temperature.
+# where ``\tau \in [0,\beta]`` and ``\beta = 1/T`` is the inverse temperature.
 
 ## Evaluate G(τ) for the atomic Hubbard model
 function atomic_hubbard_greens(τ, β, U, μ)
@@ -70,7 +70,6 @@ Gτ_clean, iter, err =  hankel_correlation_cleaner(
     maxiter = 100,
     tol = 1e-3,
     positive_curvature = false,
-    fixed_end_points = false,
     symmetric = false,
     verbose = false
 )
@@ -130,7 +129,7 @@ N_bins = 32
 Gτ_binned = hcat((Gτ_exact for b in 1:N_bins)...) + 0.08 * randn(length(τ), N_bins)
 
 ## Reduce noise for G(τ = 0)
-@. Gτ_binned[1,:] = Gτ_exact[1] +  0.02 * randn()
+Gτ_binned[1,:] .= Gτ_exact[1] .+ 0.02 .* randn(N_bins)
 
 ## Ensure that noisy data still satisfy the sum rule G(τ=0) + G(τ=β) = 1
 @. Gτ_binned[end,:] = 1.0 - Gτ_binned[1,:]
@@ -210,12 +209,11 @@ fig
 
 ## Denoise and propagate errors with jackknife
 Gτ_jackknife_avg, Gτ_jackknife_err, Gτ_jackknife_cov = jackknife_hankel_correlation_cleaner(
-    correlation_bins = Gτ_binned,
+    Gτ_binned;
     sign_bins = ones(N_bins),
     maxiter = 100,
     tol= 1e-3,
     positive_curvature = false,
-    fixed_end_points = false,
     symmetric = false,
     covariance = true
 )
@@ -282,13 +280,12 @@ fig
 
 ## Denoise and propagate errors with bootstrap resampling
 Gτ_bootstrap_avg, Gτ_bootstrap_err, Gτ_bootstrap_cov = bootstrap_hankel_correlation_cleaner(
-    correlation_bins = Gτ_binned,
+    Gτ_binned;
     sign_bins = ones(N_bins),
     N_bootstrap = 100,
     maxiter = 100,
     tol= 1e-3,
     positive_curvature = false,
-    fixed_end_points = false,
     symmetric = false,
     covariance = true
 )

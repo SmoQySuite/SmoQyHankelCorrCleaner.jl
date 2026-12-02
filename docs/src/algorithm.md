@@ -79,16 +79,15 @@ The *shifted* Hankel matrix $H'_{ij} = G_{i+j}$ must also be PSD. It is the subm
 separates over disjoint sets of entries. So the exact projection applies $P_{\text{psd}}$ to
 that block and leaves the first column and last row unchanged.
 
-### 3.2 Hankel structure (with optional fixed corners)
+### 3.2 Hankel structure
 
 ```math
-C_{\text{hankel}} = \{ X : X_{ij} \text{ depends only on } i + j \},
+C_{\text{hankel}} = \{ X : X_{ij} \text{ depends only on } i + j \}.
 ```
 
-optionally with $X_{11} = e_1$ and $X_{NN} = e_L$. Within each anti-diagonal, the constant
-closest to the entries $h_k$ is their mean, $\operatorname*{arg\,min}_c \sum_k (c - h_k)^2 = a_l(H)$.
-So the projection replaces each anti-diagonal by its average and then sets the two corners.
-The corner anti-diagonals each have a single entry, so fixing them is still exact.
+Within each anti-diagonal, the constant closest to the entries $h_k$ is their mean,
+$\operatorname*{arg\,min}_c \sum_k (c - h_k)^2 = a_l(H)$. So the projection replaces each
+anti-diagonal by its average.
 
 ### 3.3 Constraints on anti-diagonal averages (general recipe)
 
@@ -134,7 +133,7 @@ subspace. Dropping the weights would give an exact projection in a different met
 that over-weights the short anti-diagonals near the corners. That projection is incompatible
 with the other, Frobenius-exact steps.
 
-### 3.4 Positive curvature (with optional fixed end_points)
+### 3.4 Positive curvature
 
 The averages must form a convex sequence:
 
@@ -142,19 +141,21 @@ The averages must form a convex sequence:
 K_{\text{curv}} = \{ f \in \mathbb{R}^L : f_{l+1} - 2 f_l + f_{l-1} \ge 0,\; l = 2, \dots, L-1 \},
 ```
 
-optionally intersected with $\{f_1 = e_1,\; f_L = e_L\}$. Applying §3.3 gives a small convex
-quadratic program:
+Applying §3.3 gives a small convex quadratic program:
 
 ```math
 \begin{aligned}
 \min_{f \in \mathbb{R}^L} \quad & \sum_{l=1}^{L} n_l \,\big(f_l - a_l(H)\big)^2 \\
-\text{s.t.} \quad & f_{l+1} - 2 f_l + f_{l-1} \ge 0, \qquad l = 2, \dots, L-1, \\
-& f_1 = e_1, \quad f_L = e_L \quad \text{(if end_points are fixed)},
+\text{s.t.} \quad & f_{l+1} - 2 f_l + f_{l-1} \ge 0, \qquad l = 2, \dots, L-1,
 \end{aligned}
 ```
 
-followed by the uniform per-anti-diagonal shift. The weights do not affect the endpoint
-constraints, because $n_1 = n_L = 1$.
+followed by the uniform per-anti-diagonal shift.
+
+Only the linear part of the objective depends on $H$:
+$\sum_l n_l (f_l - a_l)^2 = \sum_l n_l f_l^2 - 2 \sum_l n_l a_l f_l + \text{const}$.
+So the QP is built once, and each projection only updates the linear coefficients
+$-2 n_l a_l(H)$ and re-solves.
 
 ### 3.5 Symmetry about $\tau = \beta/2$ (optional)
 
@@ -170,7 +171,27 @@ m_l = \tfrac{1}{2}\big(a_l(H) + a_{L+1-l}(H)\big),
 
 and the projection shifts anti-diagonal $l$ uniformly by $m_l - a_l(H)$.
 
-### 3.6 Merging Hankel and average constraints (optional optimization)
+### 3.6 End points and the fermionic sum rule (optional)
+
+Two affine constraints act only on the corner entries $H_{11}$ and $H_{NN}$, which are the
+single entries of the first and last anti-diagonals, i.e. $G(0)$ and $G(\beta)$:
+
+- Fixed end points, $\{X : X_{11} = e_1,\; X_{NN} = e_L\}$. The projection sets the two corners.
+- Fermionic sum rule, $\{X : X_{11} + X_{NN} = 1\}$. The projection removes half the violation
+  from each corner: $X_{11} \leftarrow (X_{11} - X_{NN} + 1)/2$ and
+  $X_{NN} \leftarrow (X_{NN} - X_{11} + 1)/2$.
+
+If both `fermionic` and `symmetric` are set, the end points are fixed to $(1/2, 1/2)$. With
+`symmetric` alone, user-supplied end points must be equal, since otherwise the intersection
+of the sets is empty.
+
+This step is applied **last** in each Dykstra sweep. The corners map directly onto
+$G^{\text{clean}}_1$ and $G^{\text{clean}}_L$, so the returned correlations satisfy it
+exactly even if the iteration stops early. The order does not change the limit of Dykstra's
+algorithm, only which constraint holds exactly at termination. The other constraints
+(PSD, positive curvature) then hold to within the convergence tolerance.
+
+### 3.7 Merging Hankel and average constraints (optional optimization)
 
 The set $C_{\text{hankel}} \cap \{a(X) \in K\}$ also has a closed-form projection. For a Hankel
 $X$ with values $f_l$, the cost is
@@ -192,9 +213,10 @@ Merging these steps reduces the number of Dykstra sets, which typically speeds u
    |:----|:-----------------|
    | Full PSD | Symmetrize, eigendecompose, clip negative eigenvalues to zero |
    | Shifted PSD (`H[1:end-1, 2:end]`) | Same, applied to that block only |
-   | Hankel (+ fixed corners) | Replace each anti-diagonal by its average; set $H_{11} = e_1$, $H_{NN} = e_L$ |
-   | Convex averages (+ end_points), optional | Weighted QP of §3.4, then uniform shift per anti-diagonal |
+   | Hankel | Replace each anti-diagonal by its average |
+   | Convex averages, optional | Weighted QP of §3.4, then uniform shift per anti-diagonal |
    | Symmetric averages, optional | Shift anti-diagonal $l$ by $m_l - a_l(H)$ |
+   | Fixed end points or fermionic sum rule, optional (applied last) | Set or adjust $H_{11}$ and $H_{NN}$ (§3.6) |
 
 3. Stop when the change between iterations is below `tol`, or after `maxiter` iterations.
 4. Return $G^{\text{clean}}_l = a_l(H_{\text{final}})$.
@@ -207,7 +229,10 @@ The functions in `src/projections.jl` correspond to the sets above:
 - `project_hankel!`: §3.2.
 - `project_positive_curvature!`: §3.4. It solves the weighted QP with JuMP and HiGHS, then
   applies the uniform shift. The weights $n_l$ in the objective are what make the step an
-  exact Frobenius projection. The QP iteration count is capped, because HiGHS can cycle
+  exact Frobenius projection. The QP model (`PositiveCurvatureModel`) is built once per
+  call to the cleaner and reused for every projection, including across all jackknife and
+  bootstrap samples. The QP iteration count is capped, because HiGHS can cycle
   on degenerate inputs.
 - `project_symmetrized!`: §3.5. It shifts whole anti-diagonals, so the step is exact even
   when $H$ is not Hankel.
+- `project_endpoints!` and `project_fermionic!`: §3.6.

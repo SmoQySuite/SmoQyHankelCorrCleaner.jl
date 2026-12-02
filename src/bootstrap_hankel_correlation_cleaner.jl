@@ -1,15 +1,17 @@
 @doc raw"""
-    bootstrap_hankel_correlation_cleaner(;
+    bootstrap_hankel_correlation_cleaner(
+        correlation_bins::AbstractMatrix{T};
         # KEYWORD ARGUMENTS
-        correlation_bins::AbstractMatrix{T},
-        sign_bins::AbstractVector{T} = ones(eltype(correlation_bins), size(correlation_bins, 2)),
         N_bootstrap::Int = 100,
-        maxiter::Int = 1000,
-        tol::T = 1e-4,
-        positive_curvature::Bool = false,
-        fixed_end_points::Bool = true,
-        symmetric::Bool = false,
+        sign_bins::AbstractVector{T} = one.(view(correlation_bins, 1, :)),
         covariance::Bool = false,
+        bias_corrected::Bool = true,
+        maxiter::Int = 1000,
+        tol::T = T(1e-4),
+        fermionic::Bool = false,
+        symmetric::Bool = false,
+        end_points::Union{Tuple{T,T}, Nothing} = nothing,
+        positive_curvature::Bool = false,
         rng::AbstractRNG = Random.default_rng()
     ) where {T<:AbstractFloat}
 
@@ -33,7 +35,7 @@ function bootstrap_hankel_correlation_cleaner(
     covariance::Bool = false,
     bias_corrected::Bool = true,
     maxiter::Int = 1000,
-    tol::T = 1e-4,
+    tol::T = T(1e-4),
     fermionic::Bool = false,
     symmetric::Bool = false,
     end_points::Union{Tuple{T,T}, Nothing} = nothing,
@@ -48,6 +50,7 @@ function bootstrap_hankel_correlation_cleaner(
         clean_correlations_mean, clean_correlations_error, correlation_bins,
         N_bootstrap = N_bootstrap,
         sign_bins = sign_bins,
+        covariance = covariance,
         bias_corrected = bias_corrected,
         maxiter = maxiter,
         tol = tol,
@@ -78,7 +81,7 @@ end
         covariance::Bool = false,
         bias_corrected::Bool = true,
         maxiter::Int = 1000,
-        tol::T = 1e-4,
+        tol::T = T(1e-4),
         fermionic::Bool = false,
         symmetric::Bool = false,
         end_points::Union{Tuple{T,T}, Nothing} = nothing,
@@ -96,10 +99,10 @@ Denoise binned imaginary-time correlation data, propagating the error via bootst
 
 # Keyword Arguments
 
-- `N_bootstrap::Int = 100`: Number of bootstrap samples.
+- `N_bootstrap::Int = 100`: Number of bootstrap samples. Must be at least 2.
 - `sign_bins::AbstractVector{T} = ones(eltype(correlation_bins), size(correlation_bins, 2))`: For data generated via a quantum Monte Carlo simulation with a sign problem, the average sign associated with each bin.
-- `covariance::Bool = false`: If true, this method also returns the covariance matrix estimate using the jackknife method.
-- `bias_correct::Bool`:  If `true`, apply ``\mathcal{O}(1/N)`` bias correction to the reported mean.
+- `covariance::Bool = false`: If true, this method also returns the covariance matrix estimate using bootstrap resampling.
+- `bias_corrected::Bool = true`: If `true`, apply ``\mathcal{O}(1/N)`` bias correction to the reported mean.
 - `rng::AbstractRNG = Random.default_rng()`: Random number generator used for bootstrap sampling.
 - Refer to [`hankel_correlation_cleaner`](@ref) for definitions of other keyword arguments.
 """
@@ -113,7 +116,7 @@ function bootstrap_hankel_correlation_cleaner!(
     covariance::Bool = false,
     bias_corrected::Bool = true,
     maxiter::Int = 1000,
-    tol::T = 1e-4,
+    tol::T = T(1e-4),
     fermionic::Bool = false,
     symmetric::Bool = false,
     end_points::Union{Tuple{T,T}, Nothing} = nothing,
@@ -124,16 +127,25 @@ function bootstrap_hankel_correlation_cleaner!(
     # get length of imaginary time axis plus one and number of samples
     (Lτp1, N_bin) = size(correlation_bins)
 
+    # the bootstrap error uses an N_bootstrap/(N_bootstrap-1) correction
+    N_bootstrap ≥ 2 || throw(ArgumentError("N_bootstrap must be at least 2, got N_bootstrap = $N_bootstrap"))
+
     # vector to contain single bootstrap sample
     bootstrap_sample = zeros(T, Lτp1)
 
     # to track bootstrap variance and full covariance
     bootstrap_cov_tracker = OnlineStats.CovMatrix(Lτp1)
 
-    # initialize projections
+    # size of Hankel matrix, checking that the number of imaginary-time slices is odd
+    N_hankel = hankel_size(Lτp1)
+
+    # initialize projections once, reusing them (including any QP model) for every sample
     projections!, projection_names = _init_projections(
-        fermionic, symmetric, end_points, positive_curvature
+        T, N_hankel, fermionic, symmetric, end_points, positive_curvature
     )
+
+    # allocate Dykstra work arrays once, reusing them for every sample
+    workspace = _init_workspace(T, N_hankel, length(projections!))
 
     # calculate mean of binned correlations
     mean!(clean_correlations_mean, correlation_bins)
@@ -142,10 +154,10 @@ function bootstrap_hankel_correlation_cleaner!(
     mean_sign = mean(sign_bins)
 
     # denoise mean of binned data
-    @. clean_correlations_mean = mean_correlations / mean_sign
+    @. clean_correlations_mean = clean_correlations_mean / mean_sign
     iter, err = _hankel_correlation_cleaner!(
         clean_correlations_mean, clean_correlations_mean, projections!, projection_names,
-        maxiter, tol, false
+        maxiter, tol, false, workspace
     )
 
     # iterate over number of bootstrap samples
@@ -161,7 +173,7 @@ function bootstrap_hankel_correlation_cleaner!(
         for i in 1:N_bin
 
             # randomly sample bin
-            bin = rand(1:N_bin)
+            bin = rand(rng, 1:N_bin)
 
             # record correlation bin
             @views @. bootstrap_sample += correlation_bins[:,bin]
@@ -176,7 +188,7 @@ function bootstrap_hankel_correlation_cleaner!(
         # denoise the bootstrap sample
         iter, err = _hankel_correlation_cleaner!(
             bootstrap_sample, bootstrap_sample, projections!, projection_names,
-            maxiter, tol, false
+            maxiter, tol, false, workspace
         )
 
         # update variances and covariance

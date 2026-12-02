@@ -25,6 +25,9 @@ SmoQyHankelCorrCleaner.project_psd!
 SmoQyHankelCorrCleaner.project_hankel!
 SmoQyHankelCorrCleaner.project_positive_curvature!
 SmoQyHankelCorrCleaner.project_symmetrized!
+SmoQyHankelCorrCleaner.project_endpoints!
+SmoQyHankelCorrCleaner.project_fermionic!
+SmoQyHankelCorrCleaner.PositiveCurvatureModel
 SmoQyHankelCorrCleaner.init_hankel_matrix
 SmoQyHankelCorrCleaner.init_hankel_matrix!
 ```

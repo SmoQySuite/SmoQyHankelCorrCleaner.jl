@@ -1,3 +1,15 @@
+# Size N of the (N×N) Hankel matrix holding Lτp1 = 2N-1 correlation values.
+# An even-length input would silently drop the last point, so it is rejected.
+function hankel_size(Lτp1::Int)
+
+    isodd(Lτp1) || throw(ArgumentError(
+        "length(correlations) = $Lτp1 must be odd, i.e. Lτ = β/Δτ must be even"
+    ))
+
+    return (Lτp1 + 1) ÷ 2
+end
+
+
 @doc raw"""
     init_hankel_matrix(
         correlations::AbstractVector{T}
@@ -9,18 +21,8 @@ function init_hankel_matrix(
     correlations::AbstractVector{T}
 ) where {T<:AbstractFloat}
 
-    # length of imaginary time axis plus one
-    Lτp1 = length(correlations)
-
-    # an (N×N) Hankel matrix holds exactly 2N-1 values, so an even-length input
-    # would silently drop the last point
-    isodd(Lτp1) || throw(ArgumentError(
-        "length(correlations) = $Lτp1 must be odd, i.e. Lτ = β/Δτ must be even"
-    ))
-
-    # half the length of the imaginary time axis
-    Lτo2 = (Lτp1-1)÷2
-    Lτo2p1 = Lτo2 + 1
+    # size of the (N×N) Hankel matrix, checking that the input length is odd
+    Lτo2p1 = hankel_size(length(correlations))
 
     # allocate hankel matrix
     H = zeros(T, Lτo2p1, Lτo2p1)
