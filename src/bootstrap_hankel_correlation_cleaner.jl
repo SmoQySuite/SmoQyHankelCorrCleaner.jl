@@ -9,54 +9,53 @@
         positive_curvature::Bool = false,
         fixed_end_points::Bool = true,
         symmetric::Bool = false,
-        covariance::Bool = false
+        covariance::Bool = false,
+        rng::AbstractRNG = Random.default_rng()
     ) where {T<:AbstractFloat}
 
-Denoise binned imaginary-time correlation data, propagating the error via bootstrapping.
+Denoise binned imaginary-time correlation data, propagating the error using the bootstrapping algorithm.
+Returns the mean and error of the denoised imaginary-time correlation data.
+If `covariance = true`, then the covariance matrix is also returned.
 
 # Arguments
 
-- `correlation_bins::AbstractMatrix{T}`: Binned imaginary time correlations where the columns correspond to the bins and the rows to the imaginary time slices.
+- `correlation_bins::AbstractMatrix{T}`: Binned imaginary-time correlations where the columns correspond to the bins and the rows to the imaginary time slices.
 
 # Keyword Arguments
 
-- `sign_bins::AbstractVector{T} = ones(eltype(correlation_bins), size(correlation_bins, 2))`: For data generated via a quantum Monte Carlo simulation with a sign problem, the average sign associated with each bin.
-- `N_bootstrap::Int = 100`: Number of bootstrap samples used to calculate the error.
-- `maxiter::Int`: Maximum number of iterations used in Dykstra's algorithm.
-- `tol::T`: Tolerance threshold used in Dykstra's algorithm.
-- `positive_curvature::Bool = false`: Whether to project onto a matrix with anti-diagonal averages that have non-negative curvature (convex in imaginary time).
-- `fixed_end_points::Bool = true`: Whether to fix the correlation values at ``\tau = 0`` and ``\tau = \beta``.
-- `symmetric::Bool = false`: Whether the imaginary-time correlation data is symmetric about ``\tau = \beta/2``. 
-- `covariance::Bool = false`: If true, this method also returns the covariance matrix.
+- Refer to [`bootstrap_hankel_correlation_cleaner!`](@ref).
 """
-function bootstrap_hankel_correlation_cleaner(;
+function bootstrap_hankel_correlation_cleaner(
+    correlation_bins::AbstractMatrix{T};
     # KEYWORD ARGUMENTS
-    correlation_bins::AbstractMatrix{T},
-    sign_bins::AbstractVector{T} = ones(eltype(correlation_bins), size(correlation_bins, 2)),
     N_bootstrap::Int = 100,
+    sign_bins::AbstractVector{T} = one.(view(correlation_bins, 1, :)),
+    covariance::Bool = false,
+    bias_corrected::Bool = true,
     maxiter::Int = 1000,
     tol::T = 1e-4,
-    positive_curvature::Bool = false,
-    fixed_end_points::Bool = true,
+    fermionic::Bool = false,
     symmetric::Bool = false,
-    covariance::Bool = false
+    end_points::Union{Tuple{T,T}, Nothing} = nothing,
+    positive_curvature::Bool = false,
+    rng::AbstractRNG = Random.default_rng()
 ) where {T<:AbstractFloat}
 
     clean_correlations_mean = zeros(T, size(correlation_bins,1))
     clean_correlations_error = zeros(T, size(correlation_bins,1))
 
     covariance_matrix = bootstrap_hankel_correlation_cleaner!(
-        clean_correlations_mean = clean_correlations_mean,
-        clean_correlations_error = clean_correlations_error,
-        correlation_bins = correlation_bins,
-        sign_bins = sign_bins,
+        clean_correlations_mean, clean_correlations_error, correlation_bins,
         N_bootstrap = N_bootstrap,
+        sign_bins = sign_bins,
+        bias_corrected = bias_corrected,
         maxiter = maxiter,
         tol = tol,
-        positive_curvature = positive_curvature,
-        fixed_end_points = fixed_end_points,
+        fermionic = fermionic,
         symmetric = symmetric,
-        covariance = covariance
+        end_points = end_points,
+        positive_curvature = positive_curvature,
+        rng = rng
     )
 
     if covariance
@@ -69,19 +68,22 @@ function bootstrap_hankel_correlation_cleaner(;
 end
 
 @doc raw"""
-    bootstrap_hankel_correlation_cleaner!(;
-        # KEYWORD ARGUMENTS
+    bootstrap_hankel_correlation_cleaner!(
         clean_correlations_mean::AbstractVector{T},
         clean_correlations_error::AbstractVector{T},
-        correlation_bins::AbstractMatrix{T},
-        sign_bins::AbstractVector{T} = ones(eltype(correlation_bins), size(correlation_bins, 2)),
+        correlation_bins::AbstractMatrix{T};
+        # KEYWORD ARGUMENTS
         N_bootstrap::Int = 100,
+        sign_bins::AbstractVector{T} = one.(view(correlation_bins, 1, :)),
+        covariance::Bool = false,
+        bias_corrected::Bool = true,
         maxiter::Int = 1000,
         tol::T = 1e-4,
-        positive_curvature::Bool = false,
-        fixed_end_points::Bool = true,
+        fermionic::Bool = false,
         symmetric::Bool = false,
-        covariance::Bool = false
+        end_points::Union{Tuple{T,T}, Nothing} = nothing,
+        positive_curvature::Bool = false,
+        rng::AbstractRNG = Random.default_rng()
     ) where {T<:AbstractFloat}
 
 Denoise binned imaginary-time correlation data, propagating the error via bootstrapping.
@@ -94,38 +96,57 @@ Denoise binned imaginary-time correlation data, propagating the error via bootst
 
 # Keyword Arguments
 
+- `N_bootstrap::Int = 100`: Number of bootstrap samples.
 - `sign_bins::AbstractVector{T} = ones(eltype(correlation_bins), size(correlation_bins, 2))`: For data generated via a quantum Monte Carlo simulation with a sign problem, the average sign associated with each bin.
-- `N_bootstrap::Int = 100`: Number of bootstrap samples used to calculate the error.
-- `maxiter::Int`: Maximum number of iterations used in Dykstra's algorithm.
-- `tol::T`: Tolerance threshold used in Dykstra's algorithm.
-- `positive_curvature::Bool = false`: Whether to project onto a matrix with anti-diagonal averages that have non-negative curvature (convex in imaginary time).
-- `fixed_end_points::Bool = true`: Whether to fix the correlation values at ``\tau = 0`` and ``\tau = \beta``.
-- `symmetric::Bool = false`: Whether the imaginary-time correlation data is symmetric about ``\tau = \beta/2``. 
-- `covariance::Bool = false`: If true, this method also returns the covariance matrix.
+- `covariance::Bool = false`: If true, this method also returns the covariance matrix estimate using the jackknife method.
+- `bias_correct::Bool`:  If `true`, apply ``\mathcal{O}(1/N)`` bias correction to the reported mean.
+- `rng::AbstractRNG = Random.default_rng()`: Random number generator used for bootstrap sampling.
+- Refer to [`hankel_correlation_cleaner`](@ref) for definitions of other keyword arguments.
 """
-function bootstrap_hankel_correlation_cleaner!(;
-    # KEYWORD ARGUMENTS
+function bootstrap_hankel_correlation_cleaner!(
     clean_correlations_mean::AbstractVector{T},
     clean_correlations_error::AbstractVector{T},
-    correlation_bins::AbstractMatrix{T},
-    sign_bins::AbstractVector{T} = ones(eltype(correlation_bins), size(correlation_bins, 2)),
+    correlation_bins::AbstractMatrix{T};
+    # KEYWORD ARGUMENTS
     N_bootstrap::Int = 100,
+    sign_bins::AbstractVector{T} = one.(view(correlation_bins, 1, :)),
+    covariance::Bool = false,
+    bias_corrected::Bool = true,
     maxiter::Int = 1000,
     tol::T = 1e-4,
-    positive_curvature::Bool = false,
-    fixed_end_points::Bool = true,
+    fermionic::Bool = false,
     symmetric::Bool = false,
-    covariance::Bool = false
+    end_points::Union{Tuple{T,T}, Nothing} = nothing,
+    positive_curvature::Bool = false,
+    rng::AbstractRNG = Random.default_rng()
 ) where {T<:AbstractFloat}
 
     # get length of imaginary time axis plus one and number of samples
     (Lτp1, N_bin) = size(correlation_bins)
 
-    # vector to contain single bootstrap sample mean
+    # vector to contain single bootstrap sample
     bootstrap_sample = zeros(T, Lτp1)
 
     # to track bootstrap variance and full covariance
     bootstrap_cov_tracker = OnlineStats.CovMatrix(Lτp1)
+
+    # initialize projections
+    projections!, projection_names = _init_projections(
+        fermionic, symmetric, end_points, positive_curvature
+    )
+
+    # calculate mean of binned correlations
+    mean!(clean_correlations_mean, correlation_bins)
+
+    # calculate the mean of the binned sign values
+    mean_sign = mean(sign_bins)
+
+    # denoise mean of binned data
+    @. clean_correlations_mean = mean_correlations / mean_sign
+    iter, err = _hankel_correlation_cleaner!(
+        clean_correlations_mean, clean_correlations_mean, projections!, projection_names,
+        maxiter, tol, false
+    )
 
     # iterate over number of bootstrap samples
     for n in 1:N_bootstrap
@@ -153,19 +174,10 @@ function bootstrap_hankel_correlation_cleaner!(;
         @. bootstrap_sample = bootstrap_sample / bootstrap_sign
 
         # denoise the bootstrap sample
-        hankel_correlation_cleaner!(
-            bootstrap_sample,
-            bootstrap_sample,
-            maxiter = maxiter,
-            tol = tol,
-            positive_curvature = positive_curvature,
-            fixed_end_points = fixed_end_points,
-            symmetric = symmetric,
-            verbose = false
+        iter, err = _hankel_correlation_cleaner!(
+            bootstrap_sample, bootstrap_sample, projections!, projection_names,
+            maxiter, tol, false
         )
-
-        # update bootstrap mean
-        @. clean_correlations_mean = clean_correlations_mean + (bootstrap_sample - clean_correlations_mean)/n
 
         # update variances and covariance
         OnlineStats.fit!(bootstrap_cov_tracker, bootstrap_sample)
@@ -174,12 +186,20 @@ function bootstrap_hankel_correlation_cleaner!(;
     # calculate bootstrap error, with the N/(N-1) correction for the bias of the
     # plug-in variance estimate of the mean
     bootstrap_var = var(bootstrap_cov_tracker, corrected = false)
-    @. clean_correlations_error = sqrt( N_bin/(N_bin - 1) * bootstrap_var )
+    @. clean_correlations_error = sqrt( N_bootstrap/(N_bootstrap - 1) * bootstrap_var )
 
     # calculate bootstrap covariance matrix
     bootstrap_cov = nothing
     if covariance
-        bootstrap_cov = N_bin/(N_bin - 1) * cov(bootstrap_cov_tracker, corrected = false)
+        bootstrap_cov = N_bootstrap/(N_bootstrap - 1) * cov(bootstrap_cov_tracker, corrected = false)
+    end
+
+    # if correcting O(1/N) bias
+    if bias_corrected
+        # calculate mean of bootstrap samples
+        bootstrap_mean = mean(bootstrap_cov_tracker)
+        # calculate bias corrected estimator
+        @. clean_correlations_mean = 2 * clean_correlations_mean - bootstrap_mean
     end
 
     return bootstrap_cov

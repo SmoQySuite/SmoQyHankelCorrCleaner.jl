@@ -196,22 +196,19 @@ end
 @doc raw"""
     project_psd!(
         H::AbstractMatrix{T},
-        A::AbstractMatrix{T} = similar(H)
     ) where {T<:AbstractFloat}
 
 Modifying `H` in-place, project it onto the nearest (in Frobenius norm) symmetric positive
 semi-definite matrix by symmetrizing `H` and then setting all negative eigenvalues to zero.
-The matrix `A` is used as workspace and must not alias `H`.
 """
 function project_psd!(
     H::AbstractMatrix{T},
-    A::AbstractMatrix{T} = similar(H)
 ) where {T<:AbstractFloat}
 
     # symmetrize, since H is not necessarily symmetric during Dykstra iterations
     ϵ, U = eigen(hermitianpart!(H))
     @. ϵ = max(ϵ, 0)
-    mul!(A, Diagonal(ϵ), adjoint(U))
+    A = Diagonal(ϵ) * adjoint(U)
     mul!(H, U, A)
 
     return nothing

@@ -144,17 +144,18 @@ function hankel_correlation_cleaner!(
 
 
     # initialize projections
-    projections!, projection_names = init_projections(
+    projections!, projection_names = _init_projections(
         fermionic, symmetric, end_points, positive_curvature
     )
 
     iter, err = _hankel_correlation_cleaner!(
-        clean_correlations, noisy_correlations, projections!,
+        clean_correlations, noisy_correlations, projections!, projection_names,
         maxiter, tol, verbose
     )
 
     return iter, err
 end
+
 
 # apply hankel correlation cleaning
 function _hankel_correlation_cleaner!(
@@ -169,9 +170,6 @@ function _hankel_correlation_cleaner!(
 
     # construct initial Hankel matrix based on correlation data
     H = init_hankel_matrix(noisy_correlations)
-
-    # initialize storage matrices
-    A  = zero(H)
 
     # perform Dykstra's algorithm with given projections
     iter, err = dykstra!(
@@ -206,7 +204,7 @@ end
 
 # this function initializes the relevant projections that
 # will by applied in Dykstra's algorithm
-function init_projections(
+function _init_projections(
     fermionic::Bool,
     symmetric::Bool,
     end_points::Union{Tuple{T,T}, Nothing},
@@ -245,15 +243,14 @@ function init_projections(
     # initialize shifted PSD projection function. Dropping the first column and last row
     # of H gives the shifted Hankel matrix H′[i,j] = G(τ[i+j]) = G((i+j-1)Δτ), which must
     # also be positive semi-definite.
-    proj_psd_shifted!(X) = project_psd!(view(X, 1:size(X,1)-1, 2:size(X,2)), A′)
+    proj_psd_shifted!(X) = project_psd!(view(X, 1:size(X,1)-1, 2:size(X,2)))
     push!(projections!, proj_psd_shifted!)
     if verbose
         push!(projection_names, "Shifted PSD Projection")
     end
 
     # initialize full PSD projection function
-    proj_psd_full!(X) = project_psd!(X, A)
-    push!(projections!, proj_psd_full!)
+    push!(projections!, project_psd!)
     if verbose
         push!(projection_names, "Full PSD Projection")
     end
@@ -283,5 +280,5 @@ function init_projections(
         end
     end
 
-    return projections!
+    return projections!, projection_names
 end
