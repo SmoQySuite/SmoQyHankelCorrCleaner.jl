@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Usage · SmoQyHankelCorrCleaner.jl</title><meta name="title" content="Usage · SmoQyHankelCorrCleaner.jl"/><meta property="og:title" content="Usage · SmoQyHankelCorrCleaner.jl"/><meta property="twitter:title" content="Usage · SmoQyHankelCorrCleaner.jl"/><meta name="description" content="Documentation for SmoQyHankelCorrCleaner.jl."/><meta property="og:description" content="Documentation for SmoQyHankelCorrCleaner.jl."/><meta property="twitter:description" content="Documentation for SmoQyHankelCorrCleaner.jl."/><meta property="og:url" content="https://SmoQySuite.github.io/SmoQyHankelCorrCleaner.jl/usage/"/><meta property="twitter:url" content="https://SmoQySuite.github.io/SmoQyHankelCorrCleaner.jl/usage/"/><link rel="canonical" href="https://SmoQySuite.github.io/SmoQyHankelCorrCleaner.jl/usage/"/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><script src="../siteinfo.js"></script><script src="../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../">SmoQyHankelCorrCleaner.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../">Home</a></li><li class="is-active"><a class="tocitem" href>Usage</a></li><li><a class="tocitem" href="../algorithm/">Algorithm</a></li><li><a class="tocitem" href="../api/">API</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li class="is-active"><a href>Usage</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Usage</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/SmoQySuite/SmoQyHankelCorrCleaner.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/SmoQySuite/SmoQyHankelCorrCleaner.jl/blob/main/docs/usage.jl" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Usage"><a class="docs-heading-anchor" href="#Usage">Usage</a><a id="Usage-1"></a><a class="docs-heading-anchor-permalink" href="#Usage" title="Permalink"></a></h1><p>Here we demonstrate how to use the <a href="https://github.com/SmoQySuite/SmoQyHankelCorrCleaner.jl">SmoQyHankelCorrCleaner.jl</a> package.</p><pre><code class="language-julia hljs">using SmoQyHankelCorrCleaner
+using Statistics
+using CairoMakie
+CairoMakie.activate!(type = &quot;svg&quot;)</code></pre><p>As an initial example, we consider the atomic Hubbard model</p><p class="math-container">\[H = U (\hat{n}_\uparrow - \tfrac{1}{2})(\hat{n}_\downarrow - \tfrac{1}{2}) - \mu (\hat{n}_\uparrow + \hat{n}_\downarrow)\]</p><p>with the corresponding imaginary-time Green&#39;s function given by</p><p class="math-container">\[G_\sigma(\tau) = \langle \hat{c}_\sigma^{\phantom\dagger}(\tau) \hat{c}_\sigma^{\dagger}(0) \rangle
+    = \frac{e^{\tau U/2 + \tau \mu - \beta U/4} + e^{-\tau U/2 + \tau \mu + \beta U/4 + \beta \mu}}{e^{-\beta U/4} + 2 e^{\beta (U/4+\mu)} + e^{-\beta(U/4-2\mu)}},\]</p><p>where <span>$\tau \in [0,\beta]$</span> and <span>$\beta = 1/T$</span> is the inverse temperature.</p><pre><code class="language-julia hljs"># Evaluate G(τ) for the atomic Hubbard model
+function atomic_hubbard_greens(τ, β, U, μ)
+
+    Z   = exp(-β*U/4) + 2*exp(β*(U/4+μ)) + exp(-β*(U/4-2*μ))
+    ZGτ = exp(τ*U/2 + τ*μ - β*U/4) + exp(-τ*U/2 + τ*μ + β*U/4 + β*μ)
+    Gτ  = ZGτ / Z
+    return Gτ
+end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">atomic_hubbard_greens (generic function with 1 method)</code></pre><p>Now we assign parameter values in our model, including the inverse temperature.</p><pre><code class="language-julia hljs"># Hubbard repulsion
+U = 2.5
+
+# Chemical potential
+μ = 0.5
+
+# Inverse temperature
+β = 5.0;</code></pre><p>Next we evaluate the Green&#39;s functions on a regular imaginary-time <span>$\tau$</span> grid.</p><pre><code class="language-julia hljs"># Discretization interval
+Δτ = 0.05
+
+# Imaginary-time values
+τ = collect(range(start = 0.0, stop = β, step = Δτ))
+
+# Evaluate G(τ)
+Gτ_exact = atomic_hubbard_greens.(τ, β, U, μ)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">101-element Vector{Float64}:
+ 0.49422850245310945
+ 0.4760481769216694
+ 0.4585379071462907
+ 0.4416731153051246
+ 0.4254301358558101
+ 0.40978618266063305
+ 0.39471931738586263
+ 0.38020841913424863
+ 0.36623315527169475
+ 0.3527739534111482
+ ⋮
+ 0.26107483909464707
+ 0.28293627516780406
+ 0.3068708173433302
+ 0.3330653097989795
+ 0.3617237824748953
+ 0.39306901888675605
+ 0.42734426743918774
+ 0.4648151093564336
+ 0.5057714975468905</code></pre><p>Now let us define some synthetic noisy data.</p><pre><code class="language-julia hljs"># Add normal random noise to Green&#39;s function
+Gτ_noisy = Gτ_exact + 0.007 * randn(length(τ))
+
+# Reduce noise for G(τ = 0) point
+Gτ_noisy[1] = Gτ_exact[1] +  0.002 * randn()
+
+# Ensure that noisy data still satisty the sum rule G(τ=0) + G(τ=β) = 1
+Gτ_noisy[end] = 1 - Gτ_noisy[1]
+
+Gτ_noisy</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">101-element Vector{Float64}:
+ 0.4950137732470664
+ 0.46817094964161
+ 0.4674586794826751
+ 0.4342758426937184
+ 0.4352328294765367
+ 0.4063351618728142
+ 0.3963756540765023
+ 0.3808568833949435
+ 0.36430323107744417
+ 0.35627600788750546
+ ⋮
+ 0.25804772321777913
+ 0.2670035078682114
+ 0.3143205191793707
+ 0.33477422681538294
+ 0.37525848179273963
+ 0.39473576008814454
+ 0.42715138043183887
+ 0.471839665615593
+ 0.5049862267529336</code></pre><p>Now let us denoise the noisy Green&#39;s function using the <a href="../api/#SmoQyHankelCorrCleaner.hankel_correlation_cleaner"><code>hankel_correlation_cleaner</code></a> method.</p><pre><code class="language-julia hljs"># Denoise imaginary-time Green&#39;s function
+Gτ_clean, iter, err =  hankel_correlation_cleaner(
+    Gτ_noisy,
+    maxiter = 100,
+    tol = 1e-3,
+    positive_curvature = false,
+    symmetric = false,
+    verbose = false
+)
+
+(iter, err)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(29, 0.0009712300191014973)</code></pre><p>Now let us plot the result to see how this all looks.</p><pre><code class="language-julia hljs">fig = Figure(
+    size = (700, 700),
+    fonts = (; regular= &quot;CMU Serif&quot;),
+    figure_padding = 10
+)
+
+ax = Axis(fig[1, 1],
+    aspect = 1,
+    xlabel = L&quot;\tau&quot;,
+    ylabel = L&quot;G_\sigma(\tau)&quot;,
+    xlabelsize = 36,
+    ylabelsize = 36,
+    xticklabelsize = 30,
+    yticklabelsize = 30,
+)
+
+xlims!(ax, 0.0, β)
+
+scatter!(
+    τ, Gτ_noisy,
+    color = :blue, markersize = 9, label = &quot;Noisy&quot;
+)
+
+lines!(
+    τ, Gτ_exact,
+    linewidth = 7, alpha = 1.0, color = :black, linestyle = :dash, label = &quot;Exact&quot;
+)
+
+lines!(
+    τ, Gτ_clean,
+    linewidth = 4, color = :red, linestyle = :solid, label = &quot;Denoised&quot;
+)
+axislegend(ax, halign = :left, valign = :top, labelsize = 34)
+
+fig</code></pre><img src="27bd3d58.svg" alt="Example block output"/><p>Often noisy imaginary-time correlation data is generated by a quantum Monte Carlo simulation, or some other stochastic process, in which you have a set of samples or bins. In this case it is desirable to propagate errors through the denoising process to get a final error for the denoised correlation function. Below we will demonstrate two ways of doing this, one using the jackknife method and the other via bootstrap resampling.</p><p>To start let us generated binned noisy synthetic <span>$G(\tau)$</span> data.</p><pre><code class="language-julia hljs"># Number of samples
+N_bins = 32
+
+# Generate synthetic binned data
+Gτ_binned = hcat((Gτ_exact for b in 1:N_bins)...) + 0.08 * randn(length(τ), N_bins)
+
+# Reduce noise for G(τ = 0)
+Gτ_binned[1,:] .= Gτ_exact[1] .+ 0.02 .* randn(N_bins)
+
+# Ensure that noisy data still satisfy the sum rule G(τ=0) + G(τ=β) = 1
+@. Gτ_binned[end,:] = 1.0 - Gτ_binned[1,:]
+
+Gτ_binned</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">101×32 Matrix{Float64}:
+ 0.50816   0.541988  0.493993  0.487918  …  0.494872  0.502281  0.486315
+ 0.349289  0.471215  0.469649  0.575775     0.414112  0.465071  0.624977
+ 0.469113  0.459504  0.620225  0.495366     0.508058  0.30201   0.551184
+ 0.475865  0.487502  0.331456  0.44796      0.339892  0.309238  0.370076
+ 0.281583  0.41171   0.560966  0.28996      0.515372  0.323646  0.591433
+ 0.370914  0.433212  0.419118  0.41512   …  0.440378  0.511906  0.367042
+ 0.307777  0.386486  0.441428  0.495367     0.419705  0.443285  0.38043
+ 0.413656  0.3362    0.42877   0.351394     0.518986  0.371867  0.301913
+ 0.453283  0.436504  0.370432  0.240877     0.23435   0.348648  0.48654
+ 0.432338  0.35107   0.277233  0.34245      0.308661  0.236483  0.281526
+ ⋮                                       ⋱            ⋮         
+ 0.283199  0.299137  0.362413  0.215201     0.371675  0.196163  0.213848
+ 0.339087  0.304246  0.42028   0.404067     0.319576  0.332637  0.268969
+ 0.372083  0.291333  0.375127  0.208203     0.345462  0.305874  0.338797
+ 0.356104  0.293123  0.402875  0.388091  …  0.350487  0.351925  0.472655
+ 0.252971  0.341011  0.473303  0.262401     0.337163  0.443718  0.321852
+ 0.333954  0.394838  0.339171  0.413115     0.416418  0.415985  0.435539
+ 0.358429  0.359554  0.432885  0.306725     0.28552   0.437148  0.460642
+ 0.468237  0.418128  0.613082  0.445977     0.641793  0.471926  0.610543
+ 0.49184   0.458012  0.506007  0.512082  …  0.505128  0.497719  0.513685</code></pre><p>Before we demonstrate how to propagate errors through the denoising process, let us first calculate mean and error of our binned <span>$G(\tau)$</span> data first. Having calculated the mean and error of our synthetic binned <span>$G(\tau)$</span> data, let us also plot it really quickly as a reference.</p><pre><code class="language-julia hljs"># Calculate mean of binned data
+Gτ_avg = vec(mean(Gτ_binned, dims=2))
+
+# Calculate standard deviation of the mean of binned data
+Gτ_err = vec(std(Gτ_binned, dims=2)) / sqrt(N_bins)
+
+# Get the average plus or minus the error
+Gτ_avg_lower = Gτ_avg - Gτ_err
+Gτ_avg_upper = Gτ_avg + Gτ_err;
+
+# Now we plot the average with the one standard deviation confidence interval
+fig = Figure(
+    size = (700, 700),
+    fonts = (; regular= &quot;CMU Serif&quot;),
+    figure_padding = 10
+)
+
+ax = Axis(fig[1, 1],
+    aspect = 1,
+    xlabel = L&quot;\tau&quot;,
+    ylabel = L&quot;G_\sigma(\tau)&quot;,
+    xlabelsize = 36,
+    ylabelsize = 36,
+    xticklabelsize = 30,
+    yticklabelsize = 30,
+)
+
+b_err = band!(
+    τ, Gτ_avg_lower, Gτ_avg_upper,
+    color = (:red, 0.2)
+)
+translate!(b_err, 0, 0, 0.0)
+
+l_err = lines!(
+    τ, Gτ_exact,
+    linewidth = 3, alpha = 1.0, color = :black, linestyle = :solid, label = &quot;Exact&quot;
+)
+translate!(l_err, 0, 0, 2.0)
+
+l_avg = lines!(
+    τ, Gτ_avg,
+    linewidth = 3, color = :red, linestyle = :solid, label = &quot;Mean&quot;
+)
+translate!(l_avg, 0, 0, 1.0)
+
+l_lower = lines!(
+    τ, Gτ_avg_lower,
+    linewidth = 2, alpha = 0.6, color = :red, linestyle = :solid
+)
+translate!(l_lower, 0, 0, 1.0)
+
+l_upper = lines!(
+    τ, Gτ_avg_upper,
+    linewidth = 2, alpha = 0.6, color = :red, linestyle = :solid
+)
+translate!(l_upper, 0, 0, 1.0)
+
+xlims!(ax, 0.0, β)
+
+axislegend(ax, halign = :left, valign = :top, labelsize = 34)
+
+fig</code></pre><img src="de65de01.svg" alt="Example block output"/><p>Now let us denoise the binned <span>$G(\tau)$</span> while propagating the errors using the <a href="../api/#SmoQyHankelCorrCleaner.jackknife_hankel_correlation_cleaner"><code>jackknife_hankel_correlation_cleaner</code></a> method.</p><pre><code class="language-julia hljs"># Denoise and propagate errors with jackknife
+Gτ_jackknife_avg, Gτ_jackknife_err, Gτ_jackknife_cov = jackknife_hankel_correlation_cleaner(
+    Gτ_binned;
+    sign_bins = ones(N_bins),
+    maxiter = 100,
+    tol= 1e-3,
+    positive_curvature = false,
+    symmetric = false,
+    covariance = true
+)
+
+# Get the average plus or minus the error
+Gτ_jackknife_avg_lower = Gτ_jackknife_avg - Gτ_jackknife_err
+Gτ_jackknife_avg_upper = Gτ_jackknife_avg + Gτ_jackknife_err;
+
+# Now we plot the average with the one standard deviation confidence interval
+fig = Figure(
+    size = (700, 700),
+    fonts = (; regular= &quot;CMU Serif&quot;),
+    figure_padding = 10
+)
+
+ax = Axis(fig[1, 1],
+    aspect = 1,
+    xlabel = L&quot;\tau&quot;,
+    ylabel = L&quot;G_\sigma(\tau)&quot;,
+    xlabelsize = 36,
+    ylabelsize = 36,
+    xticklabelsize = 30,
+    yticklabelsize = 30,
+)
+
+b_err = band!(
+    τ, Gτ_jackknife_avg_lower, Gτ_jackknife_avg_upper,
+    color = (:red, 0.2)
+)
+translate!(b_err, 0, 0, 0.0)
+
+l_err = lines!(
+    τ, Gτ_exact,
+    linewidth = 3, alpha = 1.0, color = :black, linestyle = :solid, label = &quot;Exact&quot;
+)
+translate!(l_err, 0, 0, 2.0)
+
+l_avg = lines!(
+    τ, Gτ_jackknife_avg,
+    linewidth = 3, color = :red, linestyle = :solid, label = &quot;Denoised Jackknife Mean&quot;
+)
+translate!(l_avg, 0, 0, 1.0)
+
+l_lower = lines!(
+    τ, Gτ_jackknife_avg_lower,
+    linewidth = 2, alpha = 0.6, color = :red, linestyle = :solid
+)
+translate!(l_lower, 0, 0, 1.0)
+
+l_upper = lines!(
+    τ, Gτ_jackknife_avg_upper,
+    linewidth = 2, alpha = 0.6, color = :red, linestyle = :solid
+)
+translate!(l_upper, 0, 0, 1.0)
+
+xlims!(ax, 0.0, β)
+
+axislegend(ax, halign = :left, valign = :top, labelsize = 34)
+
+fig</code></pre><img src="ee12bd30.svg" alt="Example block output"/><p>Lastly, let us denoise the binned <span>$G(\tau)$</span> but instead propagate error using the <a href="../api/#SmoQyHankelCorrCleaner.bootstrap_hankel_correlation_cleaner"><code>bootstrap_hankel_correlation_cleaner</code></a> method.</p><pre><code class="language-julia hljs"># Denoise and propagate errors with bootstrap resampling
+Gτ_bootstrap_avg, Gτ_bootstrap_err, Gτ_bootstrap_cov = bootstrap_hankel_correlation_cleaner(
+    Gτ_binned;
+    sign_bins = ones(N_bins),
+    N_bootstrap = 100,
+    maxiter = 100,
+    tol= 1e-3,
+    positive_curvature = false,
+    symmetric = false,
+    covariance = true
+)
+
+# Get the average plus or minus the error
+Gτ_bootstrap_avg_lower = Gτ_bootstrap_avg - Gτ_bootstrap_err
+Gτ_bootstrap_avg_upper = Gτ_bootstrap_avg + Gτ_bootstrap_err;
+
+# Now we plot the average with the one standard deviation confidence interval
+fig = Figure(
+    size = (700, 700),
+    fonts = (; regular= &quot;CMU Serif&quot;),
+    figure_padding = 10
+)
+
+ax = Axis(fig[1, 1],
+    aspect = 1,
+    xlabel = L&quot;\tau&quot;,
+    ylabel = L&quot;G_\sigma(\tau)&quot;,
+    xlabelsize = 36,
+    ylabelsize = 36,
+    xticklabelsize = 30,
+    yticklabelsize = 30,
+)
+
+b_err = band!(
+    τ, Gτ_bootstrap_avg_lower, Gτ_bootstrap_avg_upper,
+    color = (:red, 0.2)
+)
+translate!(b_err, 0, 0, 0.0)
+
+l_err = lines!(
+    τ, Gτ_exact,
+    linewidth = 3, alpha = 1.0, color = :black, linestyle = :solid, label = &quot;Exact&quot;
+)
+translate!(l_err, 0, 0, 2.0)
+
+l_avg = lines!(
+    τ, Gτ_bootstrap_avg,
+    linewidth = 3, color = :red, linestyle = :solid, label = &quot;Denoised Bootstrap Mean&quot;
+)
+translate!(l_avg, 0, 0, 1.0)
+
+l_lower = lines!(
+    τ, Gτ_bootstrap_avg_lower,
+    linewidth = 2, alpha = 0.6, color = :red, linestyle = :solid
+)
+translate!(l_lower, 0, 0, 1.0)
+
+l_upper = lines!(
+    τ, Gτ_bootstrap_avg_upper,
+    linewidth = 2, alpha = 0.6, color = :red, linestyle = :solid
+)
+translate!(l_upper, 0, 0, 1.0)
+
+xlims!(ax, 0.0, β)
+
+axislegend(ax, halign = :left, valign = :top, labelsize = 34)
+
+fig</code></pre><img src="e16f15f9.svg" alt="Example block output"/></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../">« Home</a><a class="docs-footer-nextpage" href="../algorithm/">Algorithm »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 2 December 2026 19:24">Wednesday 2 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
